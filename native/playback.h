@@ -107,7 +107,7 @@ static inline PlaybackProtection playback_classify(PlaybackJson *j, const char *
             invalid = true;
             continue;
         }
-        bool decoder = false;
+        bool decoder = false, hdmi = false;
         for (size_t k = 0; k < j->length(resources); k++) {
             void *resource = j->at(resources, k);
             void *name = playback_field(j, resource, "resource");
@@ -120,8 +120,14 @@ static inline PlaybackProtection playback_classify(PlaybackJson *j, const char *
                 secure = true;
             if (strcmp(s, "VDEC") == 0)
                 decoder = true;
+            if (strcmp(s, "HDMI_INPUT") == 0 || strcmp(s, "VHDMIRX") == 0)
+                hdmi = true;
         }
-        if (decoder && playback_true(j, p, "is_foreground") && playback_is(j, p, "type", "media"))
+        /* HDMI/console pipelines carry no DRM: treat a foreground tv/media
+         * pipeline with a decoder or HDMI input as non-secure. */
+        if (playback_true(j, p, "is_foreground") &&
+            (playback_is(j, p, "type", "media") || playback_is(j, p, "type", "tv")) &&
+            (decoder || hdmi))
             clear = true;
     }
     j->put(root);

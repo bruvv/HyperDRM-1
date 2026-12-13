@@ -11,6 +11,11 @@ int main(void){
  assert(playback_classify(&j,"[{\"is_foreground\":true,\"type\":\"media\",\"resource\":[{\"resource\":\"VDEC\"},{\"resource\":\"SVP_CPB\"}]}]")==PLAYBACK_PROTECTED);
  assert(playback_classify(&j,"[{\"is_foreground\":false,\"type\":\"media\",\"resource\":[{\"resource\":\"VDEC\"}]}]")==PLAYBACK_UNKNOWN);
  assert(playback_classify(&j,"[{\"is_foreground\":true,\"type\":\"hdmi\",\"resource\":[{\"resource\":\"VDEC\"}]}]")==PLAYBACK_UNKNOWN);
+ assert(playback_classify(&j,"[{\"is_foreground\":true,\"type\":\"tv\",\"resource\":[{\"resource\":\"HDMI_INPUT\"},{\"resource\":\"VHDMIRX\"},{\"resource\":\"ADEC\"}]}]")==PLAYBACK_CLEAR);
+ assert(playback_classify(&j,"[{\"is_foreground\":true,\"type\":\"tv\",\"resource\":[{\"resource\":\"VDEC\"}]}]")==PLAYBACK_CLEAR);
+ assert(playback_classify(&j,"[{\"is_foreground\":true,\"type\":\"tv\",\"resource\":[{\"resource\":\"ADEC\"}]}]")==PLAYBACK_UNKNOWN);
+ assert(playback_classify(&j,"[{\"is_foreground\":true,\"type\":\"tv\",\"resource\":[{\"resource\":\"HDMI_INPUT\"},{\"resource\":\"SVP_CPB\"}]}]")==PLAYBACK_PROTECTED);
+ assert(playback_classify(&j,"[{\"is_foreground\":false,\"type\":\"tv\",\"resource\":[{\"resource\":\"HDMI_INPUT\"}]}]")==PLAYBACK_UNKNOWN);
  assert(playback_classify(&j,"[{\"is_foreground\":true,\"type\":\"media\",\"resource\":[{\"resource\":\"VDEC\"}]},{}]")==PLAYBACK_UNKNOWN);
  assert(playback_classify(&j,"[{}, {\"resource\":[{\"resource\":\"SVP_CPB\"}]}]")==PLAYBACK_PROTECTED);
  assert(playback_classify(&j,"[{\"is_foreground\":true,\"type\":\"media\",\"resource\":[{\"resource\":\"VDEC\"}]},{\"is_foreground\":false,\"resource\":[{\"resource\":\"SVP_CPB\"}]}]")==PLAYBACK_PROTECTED);
