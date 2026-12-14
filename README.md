@@ -20,19 +20,21 @@ Ambient Light for webOS, Hyperion and HyperHDR. An own webOS app and native ARM 
 
 HyperDRM was developer-tested on a rooted LG G4 with Homebrew Channel. The table below lists the tested firmware versions and what was verified on each. Hyperion 2.0.16 and HyperHDR 22.0.0 were tested on that TV. The native service requires root elevation and the TV's Luna, GLib and JSON-C libraries.
 
-Capture requires a working LG histogram API in `libvtcapture.so.1`. The service loads `vtCapture_initHistogram`, `vtCapture_setPresetHistogram`, `vtCapture_getHistogram` and `vtCapture_finalizeHistogram` from that library. A firmware build can include the library and still lack these functions.
+Capture requires a working LG histogram API in `libvtcapture.so.1`. The service loads `vtCapture_initHistogram`, `vtCapture_setPresetHistogram`, `vtCapture_getHistogram` and `vtCapture_finalizeHistogram` from that library. The library can ship without these functions or export them with a stub initializer, as reported for the C2 on firmware 23.25.55. [Issue #7 diagnostics](https://github.com/matze19999/HyperDRM/issues/7#issuecomment-7667793421)
 
 The bundled ARM service in HyperDRM 0.13.4 requires the `GLIBC_2.34` symbol version. If the TV's glibc does not provide it, the dynamic loader stops the service before it can check the capture libraries. This requirement applies to the shipped executable. Building against a compatible glibc can address the loader error. Capture still requires LG's histogram API.
 
 | TV model | webOS / SDK | Firmware | Test source | Result |
 | --- | --- | --- | --- | --- |
+| LG OLED77C2PUA (C2, rooted) | 24 (SDK 9.2.2-61) | 23.25.55 | Community test by [venku122](https://github.com/venku122) in [issue #7](https://github.com/matze19999/HyperDRM/issues/7) | Incompatible on this firmware. HyperDRM 0.15.12 started as root, but histogram initialization failed and produced no samples. |
+| LG OLED77C2PUA (C2, rooted) | 25 (SDK 10.2.1-5202) | 33.22.52 | Community test by [venku122](https://github.com/venku122) in [issue #7](https://github.com/matze19999/HyperDRM/issues/7#issuecomment-7667793421) | HyperDRM 0.15.12 captured all 16 histogram regions. Guided calibration and the four-corner check passed with HyperHDR v22 over JSON and 300 virtual LEDs. PS5 HDR10 color output was also verified. |
 | LG OLED65G42LW (G4, rooted) | 25 (SDK 10.2.2-57) | 33.22.75 | Developer testing | Histogram capture and LED output with HyperHDR tested. |
 | LG OLED65G42LW (G4, rooted) | 26 (SDK 11.2.0) | 43.21.71 | Developer testing on 2026-11-29 | HyperDRM 0.15.11 started successfully, and HyperHDR acknowledged histogram color updates over JSON. |
 | LG OLED55C3LA | 26 | 43.21.71 | Community test by [megtomek](https://github.com/megtomek), reported on 2026-11-11 in [issue #2](https://github.com/matze19999/HyperDRM/issues/2) | User reports that HyperDRM works as expected, with no issues encountered |
 | LG OLED65C6PSA (C6, rooted) | 26 (SDK 11.2.0) | 43.21.63 | Community test by [luisgcoss](https://github.com/luisgcoss) in [issue #6](https://github.com/matze19999/HyperDRM/issues/6) | Histogram color output during DRM playback on 0.15.11. Guided calibration and all four corners passed on 0.15.12. Tests used a software Hyperion receiver. [Calibration results](https://github.com/matze19999/HyperDRM/issues/6#issuecomment-7320252999) |
 | LG OLED65C11LB (C1) | SDK 6.5.3 | 03.53.45 | Community test by [Stopjak](https://github.com/Stopjak), reported on 2026-11-19 in [issue #3](https://github.com/matze19999/HyperDRM/issues/3) | Confirmed incompatible on this firmware. The bundled service failed to start and the required histogram API was unavailable. |
 
-The early G4 tests recorded Rockhopper 10.2.2-57. LG maps 10.x to webOS 25 and 9.x to webOS 24. HyperDRM compatibility on webOS 24 remains unverified. [LG SDK version mapping](https://webostv.developer.lge.com/develop/tools/sdk-introduction)
+The early G4 tests recorded Rockhopper 10.2.2-57. LG maps 10.x to webOS 25 and 9.x to webOS 24. [LG SDK version mapping](https://webostv.developer.lge.com/develop/tools/sdk-introduction)
 
 The LG OLED55C3LA entry is based on a single community report, not developer validation. The report does not specify the HyperDRM version, receiver setup, tested apps or individual features; it does not establish validation of DRM playback, spatial calibration, Auto PicCap or autostart on this TV. It is not a full compatibility guarantee and does not establish support for other LG models or firmware versions.
 
